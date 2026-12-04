@@ -48,6 +48,22 @@
           <button id="nextLevelBtn" class="btn-primary" type="button">Continue to Level 2</button>
         </div>
       </section>
+      <section id="winOverlay" class="menu-overlay hidden" aria-label="Victory">
+        <div class="menu-card">
+          <p class="menu-tag">SURVIVAL COMPLETE</p>
+          <h2 class="menu-title">YOU SURVIVED</h2>
+          <p id="winStats" class="menu-subtitle">All sectors cleared!</p>
+          <button id="winRestartBtn" class="btn-primary" type="button">Play Again</button>
+        </div>
+      </section>
+      <section id="loseOverlay" class="menu-overlay hidden" aria-label="Game Over">
+        <div class="menu-card">
+          <p class="menu-tag">FILTER EXHAUSTED</p>
+          <h2 class="menu-title">GAME OVER</h2>
+          <p id="loseStats" class="menu-subtitle">Your protective filter ran out.</p>
+          <button id="loseRestartBtn" class="btn-primary" type="button">Try Again</button>
+        </div>
+      </section>
     </div>
   </main>
   <script type="module" src="src/main.js"></script>

@@ -17,11 +17,17 @@ const startGameBtn = document.getElementById('startGameBtn');
 const levelCompleteOverlay = document.getElementById('levelCompleteOverlay');
 const levelCompleteStats = document.getElementById('levelCompleteStats');
 const nextLevelBtn = document.getElementById('nextLevelBtn');
+const winOverlay = document.getElementById('winOverlay');
+const winStats = document.getElementById('winStats');
+const loseOverlay = document.getElementById('loseOverlay');
+const loseStats = document.getElementById('loseStats');
 
 const GAME_STATES = {
   MENU: 'menu',
   PLAYING: 'playing',
   LEVEL_COMPLETE: 'level_complete',
+  WIN: 'win',
+  LOSE: 'lose',
 };
 
 let gameState = GAME_STATES.MENU;
@@ -56,7 +62,6 @@ function calculateLevelScore(level, filterPercent, timeSeconds) {
 }
 
 function handleLevelComplete() {
-  gameState = GAME_STATES.LEVEL_COMPLETE;
   input.clear();
   const filterPct = filterSystem.getPercentage();
   const levelScore = calculateLevelScore(currentLevel, filterPct, elapsedSeconds);
@@ -67,8 +72,24 @@ function handleLevelComplete() {
     elapsedSeconds,
     score,
   });
+
+  if (currentLevel >= 2) {
+    gameState = GAME_STATES.WIN;
+    winStats.textContent = `Final Score: ${score} | Time: ${elapsedSeconds.toFixed(1)}s`;
+    winOverlay.classList.remove('hidden');
+    return;
+  }
+
+  gameState = GAME_STATES.LEVEL_COMPLETE;
   levelCompleteStats.textContent = `Filter: ${filterPct}% | Time: ${elapsedSeconds.toFixed(1)}s | +${levelScore} pts`;
   levelCompleteOverlay.classList.remove('hidden');
+}
+
+function handleGameOver() {
+  gameState = GAME_STATES.LOSE;
+  input.clear();
+  loseStats.textContent = `Reached Level ${currentLevel} | Score: ${score}`;
+  loseOverlay.classList.remove('hidden');
 }
 
 startGameBtn.addEventListener('click', startGame);
@@ -133,6 +154,11 @@ function update(deltaTime) {
     elapsedSeconds,
     score,
   });
+
+  if (filterSystem.isExhausted()) {
+    handleGameOver();
+    return;
+  }
 
   if (rectsOverlap(player, world.exit)) {
     handleLevelComplete();
