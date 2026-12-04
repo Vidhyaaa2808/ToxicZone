@@ -26,6 +26,32 @@ export function createWorld(width, height, level = 1) {
         { x: 600, y: 60, width: 150, height: 180, drainRate: 28, label: 'TOXIC' },
         { x: 600, y: 300, width: 150, height: 180, drainRate: 28, label: 'TOXIC' },
       ],
+      movingHazards: [
+        {
+          x: 280,
+          y: 60,
+          width: 110,
+          height: 90,
+          vx: 0,
+          vy: 120,
+          minY: 40,
+          maxY: height - 130,
+          drainRate: 32,
+          label: 'SURGE',
+        },
+        {
+          x: 500,
+          y: height - 150,
+          width: 110,
+          height: 90,
+          vx: 0,
+          vy: -135,
+          minY: 40,
+          maxY: height - 130,
+          drainRate: 32,
+          label: 'SURGE',
+        },
+      ],
       exit: {
         x: width - 84,
         y: height / 2 - 45,
@@ -57,6 +83,7 @@ export function createWorld(width, height, level = 1) {
       { x: 480, y: 320, width: 160, height: 160, drainRate: 22, label: 'TOXIC' },
       { x: 680, y: 170, width: 140, height: 200, drainRate: 25, label: 'TOXIC' },
     ],
+    movingHazards: [],
     exit: {
       x: width - 90,
       y: height / 2 - 45,
@@ -74,12 +101,33 @@ export function createWorld(width, height, level = 1) {
 }
 
 /**
+ * Update dynamic hazard patterns in the world.
+ * @param {number} deltaTime
+ * @param {ReturnType<typeof createWorld>} world
+ */
+export function updateWorld(deltaTime, world) {
+  if (!world.movingHazards) return;
+  for (const hazard of world.movingHazards) {
+    hazard.x += hazard.vx * deltaTime;
+    hazard.y += hazard.vy * deltaTime;
+
+    if (hazard.y <= hazard.minY) {
+      hazard.y = hazard.minY;
+      hazard.vy = Math.abs(hazard.vy);
+    } else if (hazard.y >= hazard.maxY) {
+      hazard.y = hazard.maxY;
+      hazard.vy = -Math.abs(hazard.vy);
+    }
+  }
+}
+
+/**
  * Render the game world (grid, safe zones, walls, exit).
  * @param {CanvasRenderingContext2D} ctx
  * @param {ReturnType<typeof createWorld>} world
  */
 export function renderWorld(ctx, world) {
-  const { width, height, walls, safeZones, toxicZones, exit, tutorialHints } = world;
+  const { width, height, walls, safeZones, toxicZones, movingHazards, exit, tutorialHints } = world;
 
   // Subtle floor grid
   ctx.strokeStyle = '#1e293b';
@@ -132,6 +180,24 @@ export function renderWorld(ctx, world) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(zone.label, zone.x + zone.width / 2, zone.y + 18);
+  }
+
+  // Moving hazard patterns (Level 2)
+  if (movingHazards) {
+    for (const hazard of movingHazards) {
+      ctx.fillStyle = 'rgba(249, 115, 22, 0.24)';
+      ctx.fillRect(hazard.x, hazard.y, hazard.width, hazard.height);
+
+      ctx.strokeStyle = '#fb923c';
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(hazard.x, hazard.y, hazard.width, hazard.height);
+
+      ctx.fillStyle = '#fed7aa';
+      ctx.font = 'bold 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(hazard.label, hazard.x + hazard.width / 2, hazard.y + hazard.height / 2);
+    }
   }
 
   // Exit zone

@@ -5,7 +5,7 @@
 
 import { createInputHandler } from './input.js';
 import { Player } from './player.js';
-import { createWorld, renderWorld } from './world.js';
+import { createWorld, updateWorld, renderWorld } from './world.js';
 import { isInsideAny, rectsOverlap } from './collision.js';
 import { FilterSystem } from './filter.js';
 import { createHud } from './hud.js';
@@ -90,12 +90,15 @@ function update(deltaTime) {
     world.walls
   );
 
-  inToxicZone = isInsideAny(player, world.toxicZones);
+  updateWorld(deltaTime, world);
+
+  const allHazards = [...world.toxicZones, ...(world.movingHazards || [])];
+  inToxicZone = isInsideAny(player, allHazards);
   const inSafeZone = isInsideAny(player, world.safeZones);
 
   let toxicDrainRate = 0;
   if (inToxicZone) {
-    for (const zone of world.toxicZones) {
+    for (const zone of allHazards) {
       if (rectsOverlap(player, zone)) {
         toxicDrainRate = Math.max(toxicDrainRate, zone.drainRate);
       }
