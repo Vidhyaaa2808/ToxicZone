@@ -10,8 +10,8 @@ export class FilterSystem {
   constructor(maxCapacity = 100) {
     this.maxCapacity = maxCapacity;
     this.capacity = maxCapacity;
-    this.ambientDrainRate = 2; // per second outside safe zones
-    this.rechargeRate = 18; // per second inside safe zones
+    this.ambientDrainRate = 1.5; // gentle drain outside safe zones
+    this.rechargeRate = 24; // fast recharge inside safe zones
   }
 
   /**
