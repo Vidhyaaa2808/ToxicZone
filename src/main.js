@@ -233,7 +233,8 @@ function render() {
  * @param {number} timestamp - High-resolution timestamp from requestAnimationFrame.
  */
 function gameLoop(timestamp) {
-  const deltaTime = lastTimestamp ? (timestamp - lastTimestamp) / 1000 : 0;
+  const rawDelta = lastTimestamp ? (timestamp - lastTimestamp) / 1000 : 0;
+  const deltaTime = Math.min(rawDelta, 0.05);
   lastTimestamp = timestamp;
 
   update(deltaTime);
