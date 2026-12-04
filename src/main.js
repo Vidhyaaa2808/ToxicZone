@@ -1,7 +1,10 @@
 /**
  * Toxic Zone - Entry Point
- * Phase 2: Main menu and game state transition
+ * Phase 3: Player character movement and rendering
  */
+
+import { createInputHandler } from './input.js';
+import { Player } from './player.js';
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -16,6 +19,9 @@ const GAME_STATES = {
 let gameState = GAME_STATES.MENU;
 let lastTimestamp = 0;
 
+const input = createInputHandler();
+const player = new Player(80, canvas.height / 2 - 14);
+
 /**
  * Transition from the main menu into the active game state.
  */
@@ -23,6 +29,7 @@ function startGame() {
   if (gameState !== GAME_STATES.MENU) return;
   gameState = GAME_STATES.PLAYING;
   mainMenu.classList.add('hidden');
+  input.clear();
 }
 
 startGameBtn.addEventListener('click', startGame);
@@ -40,7 +47,12 @@ window.addEventListener('keydown', (event) => {
  */
 function update(deltaTime) {
   if (gameState !== GAME_STATES.PLAYING) return;
-  void deltaTime;
+
+  const moveVec = input.getMovementVector();
+  player.update(deltaTime, moveVec, {
+    width: canvas.width,
+    height: canvas.height,
+  });
 }
 
 /**
@@ -54,11 +66,7 @@ function render() {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   if (gameState === GAME_STATES.PLAYING) {
-    ctx.fillStyle = '#64748b';
-    ctx.font = '16px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('Game Started — Ready for Phase 3', canvas.width / 2, canvas.height / 2);
+    player.render(ctx);
   }
 }
 
