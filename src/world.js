@@ -31,6 +31,12 @@ export function createWorld(width, height) {
       height: 90,
       label: 'EXIT',
     },
+    tutorialHints: [
+      { x: 90, y: 155, text: '1. SAFE ZONE: Recharges filter' },
+      { x: 255, y: 155, text: '2. TOXIC ZONE: Drains filter' },
+      { x: 410, y: 185, text: '3. Recharge here' },
+      { x: 860, y: 195, text: '4. Reach EXIT' },
+    ],
   };
 }
 
@@ -40,7 +46,7 @@ export function createWorld(width, height) {
  * @param {ReturnType<typeof createWorld>} world
  */
 export function renderWorld(ctx, world) {
-  const { width, height, walls, safeZones, toxicZones, exit } = world;
+  const { width, height, walls, safeZones, toxicZones, exit, tutorialHints } = world;
 
   // Subtle floor grid
   ctx.strokeStyle = '#1e293b';
@@ -115,5 +121,27 @@ export function renderWorld(ctx, world) {
     ctx.strokeStyle = '#475569';
     ctx.lineWidth = 2;
     ctx.strokeRect(wall.x + 1, wall.y + 1, wall.width - 2, wall.height - 2);
+  }
+
+  // Tutorial hints (Level 1)
+  if (tutorialHints && tutorialHints.length > 0) {
+    ctx.font = '600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const hint of tutorialHints) {
+      const paddingX = 8;
+      const textWidth = ctx.measureText(hint.text).width;
+      const boxW = textWidth + paddingX * 2;
+      const boxH = 22;
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
+      ctx.fillRect(hint.x - boxW / 2, hint.y - boxH / 2, boxW, boxH);
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(hint.x - boxW / 2, hint.y - boxH / 2, boxW, boxH);
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillText(hint.text, hint.x, hint.y);
+    }
   }
 }
