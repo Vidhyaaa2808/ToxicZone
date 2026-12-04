@@ -4,6 +4,47 @@
  */
 
 export function createWorld(width, height, level = 1) {
+  if (level === 5) {
+    return {
+      width,
+      height,
+      walls: [
+        { x: 150, y: 0, width: 28, height: 210 },
+        { x: 150, y: 310, width: 28, height: 230 },
+        { x: 330, y: 110, width: 28, height: 320 },
+        { x: 520, y: 0, width: 28, height: 190 },
+        { x: 520, y: 350, width: 28, height: 190 },
+        { x: 710, y: 100, width: 28, height: 340 },
+      ],
+      obstacles: [
+        { x: 235, y: 120, width: 40, height: 40 },
+        { x: 235, y: 380, width: 40, height: 40 },
+        { x: 605, y: 245, width: 44, height: 44 },
+      ],
+      safeZones: [
+        { x: 24, y: 210, width: 92, height: 120, label: 'SAFE' },
+        { x: 405, y: 225, width: 82, height: 90, label: 'SAFE' },
+      ],
+      toxicZones: [
+        { x: 190, y: 170, width: 125, height: 200, drainRate: 22, label: 'TOXIC' },
+        { x: 370, y: 50, width: 135, height: 140, drainRate: 24, label: 'TOXIC' },
+        { x: 370, y: 350, width: 135, height: 140, drainRate: 24, label: 'TOXIC' },
+        { x: 565, y: 70, width: 130, height: 160, drainRate: 25, label: 'TOXIC' },
+        { x: 565, y: 310, width: 130, height: 160, drainRate: 25, label: 'TOXIC' },
+      ],
+      movingHazards: [],
+      refillStations: [],
+      exit: {
+        x: width - 84,
+        y: height / 2 - 45,
+        width: 56,
+        height: 90,
+        label: 'EXIT',
+      },
+      tutorialHints: [],
+    };
+  }
+
   if (level === 4) {
     return {
       width,
