@@ -48,11 +48,26 @@ function startGame() {
   input.clear();
 }
 
+function calculateLevelScore(level, filterPercent, timeSeconds) {
+  const baseBonus = level * 500;
+  const filterBonus = filterPercent * 10;
+  const timeBonus = Math.max(0, Math.round(300 - timeSeconds * 5));
+  return baseBonus + filterBonus + timeBonus;
+}
+
 function handleLevelComplete() {
   gameState = GAME_STATES.LEVEL_COMPLETE;
   input.clear();
   const filterPct = filterSystem.getPercentage();
-  levelCompleteStats.textContent = `Filter remaining: ${filterPct}% | Time: ${elapsedSeconds.toFixed(1)}s`;
+  const levelScore = calculateLevelScore(currentLevel, filterPct, elapsedSeconds);
+  score += levelScore;
+  hud.update({
+    level: currentLevel,
+    filterPercent: filterPct,
+    elapsedSeconds,
+    score,
+  });
+  levelCompleteStats.textContent = `Filter: ${filterPct}% | Time: ${elapsedSeconds.toFixed(1)}s | +${levelScore} pts`;
   levelCompleteOverlay.classList.remove('hidden');
 }
 
