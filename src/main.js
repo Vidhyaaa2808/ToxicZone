@@ -19,8 +19,11 @@ const levelCompleteStats = document.getElementById('levelCompleteStats');
 const nextLevelBtn = document.getElementById('nextLevelBtn');
 const winOverlay = document.getElementById('winOverlay');
 const winStats = document.getElementById('winStats');
+const winRestartBtn = document.getElementById('winRestartBtn');
 const loseOverlay = document.getElementById('loseOverlay');
 const loseStats = document.getElementById('loseStats');
+const loseRestartBtn = document.getElementById('loseRestartBtn');
+const hudRestartBtn = document.getElementById('hudRestartBtn');
 
 const GAME_STATES = {
   MENU: 'menu',
@@ -92,7 +95,34 @@ function handleGameOver() {
   loseOverlay.classList.remove('hidden');
 }
 
+function restartGame() {
+  mainMenu.classList.add('hidden');
+  levelCompleteOverlay.classList.add('hidden');
+  winOverlay.classList.add('hidden');
+  loseOverlay.classList.add('hidden');
+
+  currentLevel = 1;
+  score = 0;
+  elapsedSeconds = 0;
+  inToxicZone = false;
+  world = createWorld(canvas.width, canvas.height, 1);
+  player.reset(80, canvas.height / 2 - 14);
+  filterSystem.reset();
+  gameState = GAME_STATES.PLAYING;
+  hud.show();
+  hud.update({
+    level: currentLevel,
+    filterPercent: filterSystem.getPercentage(),
+    elapsedSeconds,
+    score,
+  });
+  input.clear();
+}
+
 startGameBtn.addEventListener('click', startGame);
+hudRestartBtn.addEventListener('click', restartGame);
+winRestartBtn.addEventListener('click', restartGame);
+loseRestartBtn.addEventListener('click', restartGame);
 nextLevelBtn.addEventListener('click', () => {
   levelCompleteOverlay.classList.add('hidden');
   currentLevel = 2;

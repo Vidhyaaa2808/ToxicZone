@@ -189,3 +189,20 @@ body {
 .filter-fill.critical {
   background-color: #f87171;
 }
+
+.btn-restart {
+  pointer-events: auto;
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  background-color: #1e293b;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.btn-restart:hover {
+  background-color: #334155;
+}
