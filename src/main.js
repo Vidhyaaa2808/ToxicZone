@@ -6,6 +6,7 @@
 import { createInputHandler } from './input.js';
 import { Player } from './player.js';
 import { createWorld, renderWorld } from './world.js';
+import { isInsideAny } from './collision.js';
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -19,6 +20,7 @@ const GAME_STATES = {
 
 let gameState = GAME_STATES.MENU;
 let lastTimestamp = 0;
+let inToxicZone = false;
 
 const input = createInputHandler();
 const world = createWorld(canvas.width, canvas.height);
@@ -57,6 +59,8 @@ function update(deltaTime) {
     { width: canvas.width, height: canvas.height },
     world.walls
   );
+
+  inToxicZone = isInsideAny(player, world.toxicZones);
 }
 
 /**
@@ -72,6 +76,12 @@ function render() {
   if (gameState === GAME_STATES.PLAYING) {
     renderWorld(ctx, world);
     player.render(ctx);
+
+    if (inToxicZone) {
+      ctx.strokeStyle = 'rgba(163, 230, 53, 0.75)';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(2, 2, canvas.width - 4, canvas.height - 4);
+    }
   }
 }
 

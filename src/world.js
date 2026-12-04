@@ -18,6 +18,12 @@ export function createWorld(width, height) {
       { x: 30, y: 190, width: 120, height: 160, label: 'SAFE' },
       { x: 360, y: 210, width: 100, height: 120, label: 'SAFE' },
     ],
+    toxicZones: [
+      { x: 180, y: 180, width: 150, height: 180, drainRate: 18, label: 'TOXIC' },
+      { x: 480, y: 60, width: 160, height: 160, drainRate: 22, label: 'TOXIC' },
+      { x: 480, y: 320, width: 160, height: 160, drainRate: 22, label: 'TOXIC' },
+      { x: 680, y: 170, width: 140, height: 200, drainRate: 25, label: 'TOXIC' },
+    ],
     exit: {
       x: width - 90,
       y: height / 2 - 45,
@@ -34,7 +40,7 @@ export function createWorld(width, height) {
  * @param {ReturnType<typeof createWorld>} world
  */
 export function renderWorld(ctx, world) {
-  const { width, height, walls, safeZones, exit } = world;
+  const { width, height, walls, safeZones, toxicZones, exit } = world;
 
   // Subtle floor grid
   ctx.strokeStyle = '#1e293b';
@@ -65,6 +71,24 @@ export function renderWorld(ctx, world) {
     ctx.setLineDash([]);
 
     ctx.fillStyle = '#7dd3fc';
+    ctx.font = 'bold 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(zone.label, zone.x + zone.width / 2, zone.y + 18);
+  }
+
+  // Toxic zones
+  for (const zone of toxicZones) {
+    ctx.fillStyle = 'rgba(163, 230, 53, 0.16)';
+    ctx.fillRect(zone.x, zone.y, zone.width, zone.height);
+
+    ctx.strokeStyle = '#a3e635';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 4]);
+    ctx.strokeRect(zone.x, zone.y, zone.width, zone.height);
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#bef264';
     ctx.font = 'bold 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
