@@ -14,10 +14,14 @@ const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const mainMenu = document.getElementById('mainMenu');
 const startGameBtn = document.getElementById('startGameBtn');
+const levelCompleteOverlay = document.getElementById('levelCompleteOverlay');
+const levelCompleteStats = document.getElementById('levelCompleteStats');
+const nextLevelBtn = document.getElementById('nextLevelBtn');
 
 const GAME_STATES = {
   MENU: 'menu',
   PLAYING: 'playing',
+  LEVEL_COMPLETE: 'level_complete',
 };
 
 let gameState = GAME_STATES.MENU;
@@ -44,7 +48,19 @@ function startGame() {
   input.clear();
 }
 
+function handleLevelComplete() {
+  gameState = GAME_STATES.LEVEL_COMPLETE;
+  input.clear();
+  const filterPct = filterSystem.getPercentage();
+  levelCompleteStats.textContent = `Filter remaining: ${filterPct}% | Time: ${elapsedSeconds.toFixed(1)}s`;
+  levelCompleteOverlay.classList.remove('hidden');
+}
+
 startGameBtn.addEventListener('click', startGame);
+nextLevelBtn.addEventListener('click', () => {
+  // Level 2 arena will be wired in Phase 11
+  levelCompleteOverlay.classList.add('hidden');
+});
 
 window.addEventListener('keydown', (event) => {
   if (gameState === GAME_STATES.MENU && (event.key === 'Enter' || event.key === ' ')) {
@@ -93,6 +109,10 @@ function update(deltaTime) {
     elapsedSeconds,
     score,
   });
+
+  if (rectsOverlap(player, world.exit)) {
+    handleLevelComplete();
+  }
 }
 
 /**
