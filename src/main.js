@@ -8,6 +8,7 @@ import { Player } from './player.js';
 import { createWorld, renderWorld } from './world.js';
 import { isInsideAny, rectsOverlap } from './collision.js';
 import { FilterSystem } from './filter.js';
+import { createHud } from './hud.js';
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -22,11 +23,15 @@ const GAME_STATES = {
 let gameState = GAME_STATES.MENU;
 let lastTimestamp = 0;
 let inToxicZone = false;
+let elapsedSeconds = 0;
+let score = 0;
+let currentLevel = 1;
 
 const input = createInputHandler();
 const world = createWorld(canvas.width, canvas.height);
 const player = new Player(80, canvas.height / 2 - 14);
 const filterSystem = new FilterSystem(100);
+const hud = createHud();
 
 /**
  * Transition from the main menu into the active game state.
@@ -35,6 +40,7 @@ function startGame() {
   if (gameState !== GAME_STATES.MENU) return;
   gameState = GAME_STATES.PLAYING;
   mainMenu.classList.add('hidden');
+  hud.show();
   input.clear();
 }
 
@@ -78,6 +84,14 @@ function update(deltaTime) {
     inSafeZone,
     inToxicZone,
     toxicDrainRate,
+  });
+
+  elapsedSeconds += deltaTime;
+  hud.update({
+    level: currentLevel,
+    filterPercent: filterSystem.getPercentage(),
+    elapsedSeconds,
+    score,
   });
 }
 

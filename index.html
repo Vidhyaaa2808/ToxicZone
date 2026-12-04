@@ -10,6 +10,27 @@
   <main class="game-shell">
     <div class="game-stage">
       <canvas id="gameCanvas" width="960" height="540" aria-label="Toxic Zone game canvas"></canvas>
+      <header id="gameHud" class="hud hidden" aria-label="Game HUD">
+        <div class="hud-group">
+          <span class="hud-label">LEVEL</span>
+          <span id="hudLevel" class="hud-value">1</span>
+        </div>
+        <div class="hud-group hud-filter">
+          <span class="hud-label">FILTER</span>
+          <div class="filter-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+            <div id="hudFilterFill" class="filter-fill"></div>
+          </div>
+          <span id="hudFilterText" class="hud-value">100%</span>
+        </div>
+        <div class="hud-group">
+          <span class="hud-label">TIME</span>
+          <span id="hudTimer" class="hud-value">00:00</span>
+        </div>
+        <div class="hud-group">
+          <span class="hud-label">SCORE</span>
+          <span id="hudScore" class="hud-value">0</span>
+        </div>
+      </header>
       <section id="mainMenu" class="menu-overlay" aria-label="Main Menu">
         <div class="menu-card">
           <p class="menu-tag">2D SURVIVAL</p>
