@@ -3,7 +3,40 @@
  * Defines arena layout: floor grid, walls, safe zones, and level exit.
  */
 
-export function createWorld(width, height) {
+export function createWorld(width, height, level = 1) {
+  if (level === 2) {
+    return {
+      width,
+      height,
+      walls: [
+        { x: 200, y: 70, width: 28, height: 180 },
+        { x: 200, y: 310, width: 28, height: 160 },
+        { x: 420, y: 0, width: 28, height: 190 },
+        { x: 420, y: 340, width: 28, height: 200 },
+        { x: 650, y: 120, width: 28, height: 300 },
+      ],
+      safeZones: [
+        { x: 24, y: 210, width: 96, height: 120, label: 'SAFE' },
+        { x: 290, y: 220, width: 90, height: 100, label: 'SAFE' },
+        { x: 520, y: 220, width: 90, height: 100, label: 'SAFE' },
+      ],
+      toxicZones: [
+        { x: 140, y: 120, width: 130, height: 300, drainRate: 24, label: 'TOXIC' },
+        { x: 380, y: 140, width: 120, height: 260, drainRate: 26, label: 'TOXIC' },
+        { x: 600, y: 60, width: 150, height: 180, drainRate: 28, label: 'TOXIC' },
+        { x: 600, y: 300, width: 150, height: 180, drainRate: 28, label: 'TOXIC' },
+      ],
+      exit: {
+        x: width - 84,
+        y: height / 2 - 45,
+        width: 56,
+        height: 90,
+        label: 'EXIT',
+      },
+      tutorialHints: [],
+    };
+  }
+
   return {
     width,
     height,

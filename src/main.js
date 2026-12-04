@@ -31,8 +31,8 @@ let elapsedSeconds = 0;
 let score = 0;
 let currentLevel = 1;
 
-const input = createInputHandler();
-const world = createWorld(canvas.width, canvas.height);
+let input = createInputHandler();
+let world = createWorld(canvas.width, canvas.height, 1);
 const player = new Player(80, canvas.height / 2 - 14);
 const filterSystem = new FilterSystem(100);
 const hud = createHud();
@@ -58,8 +58,14 @@ function handleLevelComplete() {
 
 startGameBtn.addEventListener('click', startGame);
 nextLevelBtn.addEventListener('click', () => {
-  // Level 2 arena will be wired in Phase 11
   levelCompleteOverlay.classList.add('hidden');
+  currentLevel = 2;
+  world = createWorld(canvas.width, canvas.height, 2);
+  player.reset(56, canvas.height / 2 - 14);
+  filterSystem.reset();
+  inToxicZone = false;
+  gameState = GAME_STATES.PLAYING;
+  input.clear();
 });
 
 window.addEventListener('keydown', (event) => {
