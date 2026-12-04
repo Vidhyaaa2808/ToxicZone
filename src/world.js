@@ -29,6 +29,12 @@ export function createWorld(width, height, level = 1) {
         { x: 590, y: 190, width: 120, height: 220, drainRate: 24, label: 'TOXIC' },
       ],
       movingHazards: [],
+      obstacles: [
+        { x: 250, y: 245, width: 42, height: 42 },
+        { x: 455, y: 120, width: 42, height: 42 },
+        { x: 455, y: 375, width: 42, height: 42 },
+        { x: 645, y: 250, width: 44, height: 44 },
+      ],
       exit: {
         x: width - 84,
         y: height / 2 - 45,
@@ -236,7 +242,7 @@ export function updateWorld(deltaTime, world) {
  * @param {ReturnType<typeof createWorld>} world
  */
 export function renderWorld(ctx, world) {
-  const { width, height, walls, safeZones, toxicZones, movingHazards, exit, tutorialHints } = world;
+  const { width, height, walls, obstacles, safeZones, toxicZones, movingHazards, exit, tutorialHints } = world;
 
   // Subtle floor grid
   ctx.strokeStyle = '#1e293b';
@@ -329,6 +335,24 @@ export function renderWorld(ctx, world) {
     ctx.strokeStyle = '#475569';
     ctx.lineWidth = 2;
     ctx.strokeRect(wall.x + 1, wall.y + 1, wall.width - 2, wall.height - 2);
+  }
+
+  // Environmental obstacles (crates / debris)
+  if (obstacles) {
+    for (const obs of obstacles) {
+      ctx.fillStyle = '#451a03';
+      ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(obs.x + 1, obs.y + 1, obs.width - 2, obs.height - 2);
+
+      ctx.beginPath();
+      ctx.moveTo(obs.x + 4, obs.y + 4);
+      ctx.lineTo(obs.x + obs.width - 4, obs.y + obs.height - 4);
+      ctx.moveTo(obs.x + obs.width - 4, obs.y + 4);
+      ctx.lineTo(obs.x + 4, obs.y + obs.height - 4);
+      ctx.stroke();
+    }
   }
 
   // Tutorial hints (Level 1)

@@ -210,11 +210,12 @@ function update(deltaTime) {
   if (gameState !== GAME_STATES.PLAYING) return;
 
   const moveVec = input.getMovementVector();
+  const solidColliders = [...world.walls, ...(world.obstacles || [])];
   player.update(
     deltaTime,
     moveVec,
     { width: canvas.width, height: canvas.height },
-    world.walls
+    solidColliders
   );
 
   updateWorld(deltaTime, world);
