@@ -4,6 +4,42 @@
  */
 
 export function createWorld(width, height, level = 1) {
+  if (level === 4) {
+    return {
+      width,
+      height,
+      walls: [
+        { x: 160, y: 80, width: 28, height: 170 },
+        { x: 160, y: 310, width: 28, height: 150 },
+        { x: 340, y: 0, width: 28, height: 180 },
+        { x: 340, y: 360, width: 28, height: 180 },
+        { x: 540, y: 120, width: 28, height: 300 },
+        { x: 730, y: 0, width: 28, height: 190 },
+        { x: 730, y: 350, width: 28, height: 190 },
+      ],
+      safeZones: [
+        { x: 24, y: 210, width: 96, height: 120, label: 'SAFE' },
+        { x: 420, y: 220, width: 84, height: 100, label: 'SAFE' },
+        { x: 620, y: 40, width: 84, height: 90, label: 'SAFE' },
+      ],
+      toxicZones: [
+        { x: 210, y: 140, width: 110, height: 260, drainRate: 20, label: 'TOXIC' },
+        { x: 385, y: 60, width: 135, height: 130, drainRate: 22, label: 'TOXIC' },
+        { x: 385, y: 350, width: 135, height: 130, drainRate: 22, label: 'TOXIC' },
+        { x: 590, y: 190, width: 120, height: 220, drainRate: 24, label: 'TOXIC' },
+      ],
+      movingHazards: [],
+      exit: {
+        x: width - 84,
+        y: height / 2 - 45,
+        width: 56,
+        height: 90,
+        label: 'EXIT',
+      },
+      tutorialHints: [],
+    };
+  }
+
   if (level === 3) {
     return {
       width,
