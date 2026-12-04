@@ -1,7 +1,9 @@
 /**
  * Toxic Zone - Player Character
- * Handles player position, movement, bounds clamping, and rendering.
+ * Handles player position, movement, collision resolution, and rendering.
  */
+
+import { moveWithCollisions } from './collision.js';
 
 export class Player {
   /**
@@ -27,23 +29,16 @@ export class Player {
   }
 
   /**
-   * Update player position based on input and clamp to arena bounds.
+   * Update player position based on input, resolving wall collisions and arena bounds.
    * @param {number} deltaTime - Elapsed time in seconds.
    * @param {{ x: number, y: number }} moveVec - Normalized movement vector.
    * @param {{ width: number, height: number }} bounds - Arena dimensions.
+   * @param {Array<{ x: number, y: number, width: number, height: number }>} walls - Solid walls.
    */
-  update(deltaTime, moveVec, bounds) {
-    this.x += moveVec.x * this.speed * deltaTime;
-    this.y += moveVec.y * this.speed * deltaTime;
-
-    if (this.x < 0) this.x = 0;
-    if (this.y < 0) this.y = 0;
-    if (this.x + this.width > bounds.width) {
-      this.x = bounds.width - this.width;
-    }
-    if (this.y + this.height > bounds.height) {
-      this.y = bounds.height - this.height;
-    }
+  update(deltaTime, moveVec, bounds, walls = []) {
+    const dx = moveVec.x * this.speed * deltaTime;
+    const dy = moveVec.y * this.speed * deltaTime;
+    moveWithCollisions(this, dx, dy, walls, bounds);
   }
 
   /**

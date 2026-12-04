@@ -51,10 +51,12 @@ function update(deltaTime) {
   if (gameState !== GAME_STATES.PLAYING) return;
 
   const moveVec = input.getMovementVector();
-  player.update(deltaTime, moveVec, {
-    width: canvas.width,
-    height: canvas.height,
-  });
+  player.update(
+    deltaTime,
+    moveVec,
+    { width: canvas.width, height: canvas.height },
+    world.walls
+  );
 }
 
 /**
