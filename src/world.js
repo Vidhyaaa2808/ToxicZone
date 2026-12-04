@@ -34,6 +34,10 @@ export function createWorld(width, height, level = 1) {
       ],
       movingHazards: [],
       refillStations: [],
+      objectives: [
+        { x: 240, y: 45, width: 28, height: 28, activated: false, label: 'NODE' },
+        { x: 615, y: 465, width: 28, height: 28, activated: false, label: 'NODE' },
+      ],
       exit: {
         x: width - 84,
         y: height / 2 - 45,
@@ -312,7 +316,7 @@ export function updateWorld(deltaTime, world) {
  * @param {ReturnType<typeof createWorld>} world
  */
 export function renderWorld(ctx, world) {
-  const { width, height, walls, obstacles, refillStations, safeZones, toxicZones, movingHazards, exit, tutorialHints } = world;
+  const { width, height, walls, obstacles, refillStations, objectives, safeZones, toxicZones, movingHazards, exit, tutorialHints } = world;
 
   // Subtle floor grid
   ctx.strokeStyle = '#1e293b';
@@ -403,18 +407,36 @@ export function renderWorld(ctx, world) {
     }
   }
 
+  // Final level objectives (containment nodes)
+  const exitLocked = Boolean(objectives && objectives.some((obj) => !obj.activated));
+  if (objectives) {
+    for (const obj of objectives) {
+      ctx.fillStyle = obj.activated ? 'rgba(74, 222, 128, 0.25)' : 'rgba(250, 204, 21, 0.25)';
+      ctx.fillRect(obj.x, obj.y, obj.width, obj.height);
+      ctx.strokeStyle = obj.activated ? '#4ade80' : '#facc15';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(obj.x, obj.y, obj.width, obj.height);
+
+      ctx.fillStyle = obj.activated ? '#86efac' : '#fde047';
+      ctx.font = 'bold 10px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(obj.activated ? 'ON' : obj.label, obj.x + obj.width / 2, obj.y + obj.height / 2);
+    }
+  }
+
   // Exit zone
-  ctx.fillStyle = 'rgba(74, 222, 128, 0.2)';
+  ctx.fillStyle = exitLocked ? 'rgba(248, 113, 113, 0.2)' : 'rgba(74, 222, 128, 0.2)';
   ctx.fillRect(exit.x, exit.y, exit.width, exit.height);
-  ctx.strokeStyle = '#4ade80';
+  ctx.strokeStyle = exitLocked ? '#f87171' : '#4ade80';
   ctx.lineWidth = 2.5;
   ctx.strokeRect(exit.x, exit.y, exit.width, exit.height);
 
-  ctx.fillStyle = '#86efac';
+  ctx.fillStyle = exitLocked ? '#fca5a5' : '#86efac';
   ctx.font = 'bold 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(exit.label, exit.x + exit.width / 2, exit.y + exit.height / 2);
+  ctx.fillText(exitLocked ? 'LOCKED' : exit.label, exit.x + exit.width / 2, exit.y + exit.height / 2);
 
   // Solid walls
   for (const wall of walls) {

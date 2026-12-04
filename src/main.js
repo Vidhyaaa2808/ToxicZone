@@ -250,6 +250,15 @@ function update(deltaTime) {
     }
   }
 
+  if (world.objectives) {
+    for (const obj of world.objectives) {
+      if (!obj.activated && rectsOverlap(player, obj)) {
+        obj.activated = true;
+        audio.playLevelComplete();
+      }
+    }
+  }
+
   elapsedSeconds += deltaTime;
   hud.update({
     level: currentLevel,
@@ -263,7 +272,8 @@ function update(deltaTime) {
     return;
   }
 
-  if (rectsOverlap(player, world.exit)) {
+  const exitLocked = Boolean(world.objectives && world.objectives.some((obj) => !obj.activated));
+  if (!exitLocked && rectsOverlap(player, world.exit)) {
     handleLevelComplete();
   }
 }
