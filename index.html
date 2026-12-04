@@ -8,7 +8,18 @@
 </head>
 <body>
   <main class="game-shell">
-    <canvas id="gameCanvas" width="960" height="540" aria-label="Toxic Zone game canvas"></canvas>
+    <div class="game-stage">
+      <canvas id="gameCanvas" width="960" height="540" aria-label="Toxic Zone game canvas"></canvas>
+      <section id="mainMenu" class="menu-overlay" aria-label="Main Menu">
+        <div class="menu-card">
+          <p class="menu-tag">2D SURVIVAL</p>
+          <h1 class="menu-title">TOXIC ZONE</h1>
+          <p class="menu-subtitle">Move through contaminated areas while managing filter capacity.</p>
+          <button id="startGameBtn" class="btn-primary" type="button">Start Game</button>
+          <p class="menu-hint">Press Enter or Space to start</p>
+        </div>
+      </section>
+    </div>
   </main>
   <script type="module" src="src/main.js"></script>
 </body>
