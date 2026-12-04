@@ -5,6 +5,7 @@
 
 import { createInputHandler } from './input.js';
 import { Player } from './player.js';
+import { createWorld, renderWorld } from './world.js';
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -20,6 +21,7 @@ let gameState = GAME_STATES.MENU;
 let lastTimestamp = 0;
 
 const input = createInputHandler();
+const world = createWorld(canvas.width, canvas.height);
 const player = new Player(80, canvas.height / 2 - 14);
 
 /**
@@ -66,6 +68,7 @@ function render() {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   if (gameState === GAME_STATES.PLAYING) {
+    renderWorld(ctx, world);
     player.render(ctx);
   }
 }

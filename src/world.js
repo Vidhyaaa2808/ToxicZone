@@ -1,0 +1,95 @@
+/**
+ * Toxic Zone - Game World
+ * Defines arena layout: floor grid, walls, safe zones, and level exit.
+ */
+
+export function createWorld(width, height) {
+  return {
+    width,
+    height,
+    walls: [
+      { x: 240, y: 0, width: 32, height: 210 },
+      { x: 240, y: 310, width: 32, height: 230 },
+      { x: 520, y: 120, width: 32, height: 300 },
+      { x: 740, y: 0, width: 32, height: 180 },
+      { x: 740, y: 340, width: 32, height: 200 },
+    ],
+    safeZones: [
+      { x: 30, y: 190, width: 120, height: 160, label: 'SAFE' },
+      { x: 360, y: 210, width: 100, height: 120, label: 'SAFE' },
+    ],
+    exit: {
+      x: width - 90,
+      y: height / 2 - 45,
+      width: 60,
+      height: 90,
+      label: 'EXIT',
+    },
+  };
+}
+
+/**
+ * Render the game world (grid, safe zones, walls, exit).
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {ReturnType<typeof createWorld>} world
+ */
+export function renderWorld(ctx, world) {
+  const { width, height, walls, safeZones, exit } = world;
+
+  // Subtle floor grid
+  ctx.strokeStyle = '#1e293b';
+  ctx.lineWidth = 1;
+  const gridSize = 40;
+  for (let x = gridSize; x < width; x += gridSize) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, height);
+    ctx.stroke();
+  }
+  for (let y = gridSize; y < height; y += gridSize) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(width, y);
+    ctx.stroke();
+  }
+
+  // Safe zones
+  for (const zone of safeZones) {
+    ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+    ctx.fillRect(zone.x, zone.y, zone.width, zone.height);
+
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    ctx.strokeRect(zone.x, zone.y, zone.width, zone.height);
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#7dd3fc';
+    ctx.font = 'bold 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(zone.label, zone.x + zone.width / 2, zone.y + 18);
+  }
+
+  // Exit zone
+  ctx.fillStyle = 'rgba(74, 222, 128, 0.2)';
+  ctx.fillRect(exit.x, exit.y, exit.width, exit.height);
+  ctx.strokeStyle = '#4ade80';
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(exit.x, exit.y, exit.width, exit.height);
+
+  ctx.fillStyle = '#86efac';
+  ctx.font = 'bold 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(exit.label, exit.x + exit.width / 2, exit.y + exit.height / 2);
+
+  // Solid walls
+  for (const wall of walls) {
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(wall.x, wall.y, wall.width, wall.height);
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(wall.x + 1, wall.y + 1, wall.width - 2, wall.height - 2);
+  }
+}
