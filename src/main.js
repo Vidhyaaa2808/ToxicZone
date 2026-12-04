@@ -122,7 +122,7 @@ function handleLevelComplete() {
     score,
   });
 
-  if (currentLevel >= 2) {
+  if (currentLevel >= TOTAL_LEVELS) {
     gameState = GAME_STATES.WIN;
     audio.playWin();
     winStats.textContent = `Final Score: ${score} | Time: ${elapsedSeconds.toFixed(1)}s`;
@@ -130,8 +130,18 @@ function handleLevelComplete() {
     return;
   }
 
+  if (currentLevel + 1 > unlockedLevel) {
+    unlockedLevel = Math.min(TOTAL_LEVELS, currentLevel + 1);
+    renderLevelSelect();
+  }
+
   gameState = GAME_STATES.LEVEL_COMPLETE;
   audio.playLevelComplete();
+  const overlayTitle = levelCompleteOverlay.querySelector('.menu-title');
+  if (overlayTitle) {
+    overlayTitle.textContent = `LEVEL ${currentLevel} COMPLETE`;
+  }
+  nextLevelBtn.textContent = `Continue to Level ${currentLevel + 1}`;
   levelCompleteStats.textContent = `Filter: ${filterPct}% | Time: ${elapsedSeconds.toFixed(1)}s | +${levelScore} pts`;
   levelCompleteOverlay.classList.remove('hidden');
 }
@@ -173,14 +183,16 @@ hudRestartBtn.addEventListener('click', restartGame);
 winRestartBtn.addEventListener('click', restartGame);
 loseRestartBtn.addEventListener('click', restartGame);
 nextLevelBtn.addEventListener('click', () => {
-  levelCompleteOverlay.classList.add('hidden');
-  currentLevel = 2;
-  world = createWorld(canvas.width, canvas.height, 2);
-  player.reset(56, canvas.height / 2 - 14);
-  filterSystem.reset();
-  inToxicZone = false;
-  gameState = GAME_STATES.PLAYING;
-  input.clear();
+  const nextLevel = currentLevel + 1;
+  const savedScore = score;
+  startLevel(nextLevel);
+  score = savedScore;
+  hud.update({
+    level: currentLevel,
+    filterPercent: filterSystem.getPercentage(),
+    elapsedSeconds,
+    score,
+  });
 });
 
 window.addEventListener('keydown', (event) => {
