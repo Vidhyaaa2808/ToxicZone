@@ -35,6 +35,10 @@ export function createWorld(width, height, level = 1) {
         { x: 455, y: 375, width: 42, height: 42 },
         { x: 645, y: 250, width: 44, height: 44 },
       ],
+      refillStations: [
+        { x: 255, y: 95, width: 30, height: 30, amount: 40, collected: false },
+        { x: 635, y: 430, width: 30, height: 30, amount: 40, collected: false },
+      ],
       exit: {
         x: width - 84,
         y: height / 2 - 45,
@@ -242,7 +246,7 @@ export function updateWorld(deltaTime, world) {
  * @param {ReturnType<typeof createWorld>} world
  */
 export function renderWorld(ctx, world) {
-  const { width, height, walls, obstacles, safeZones, toxicZones, movingHazards, exit, tutorialHints } = world;
+  const { width, height, walls, obstacles, refillStations, safeZones, toxicZones, movingHazards, exit, tutorialHints } = world;
 
   // Subtle floor grid
   ctx.strokeStyle = '#1e293b';
@@ -312,6 +316,24 @@ export function renderWorld(ctx, world) {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(hazard.label, hazard.x + hazard.width / 2, hazard.y + hazard.height / 2);
+    }
+  }
+
+  // Filter refill stations
+  if (refillStations) {
+    for (const station of refillStations) {
+      if (station.collected) continue;
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
+      ctx.fillRect(station.x, station.y, station.width, station.height);
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(station.x, station.y, station.width, station.height);
+
+      ctx.fillStyle = '#6ee7b7';
+      ctx.font = 'bold 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('+', station.x + station.width / 2, station.y + station.height / 2);
     }
   }
 

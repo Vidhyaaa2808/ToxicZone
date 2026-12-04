@@ -240,6 +240,16 @@ function update(deltaTime) {
     toxicDrainRate,
   });
 
+  if (world.refillStations) {
+    for (const station of world.refillStations) {
+      if (!station.collected && rectsOverlap(player, station)) {
+        station.collected = true;
+        filterSystem.refill(station.amount);
+        audio.playLevelComplete();
+      }
+    }
+  }
+
   elapsedSeconds += deltaTime;
   hud.update({
     level: currentLevel,

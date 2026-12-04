@@ -22,6 +22,14 @@ export class FilterSystem {
   }
 
   /**
+   * Instantly refill filter capacity by a given amount.
+   * @param {number} amount
+   */
+  refill(amount) {
+    this.capacity = Math.min(this.maxCapacity, this.capacity + amount);
+  }
+
+  /**
    * Update filter capacity based on player's current zone.
    * @param {number} deltaTime - Elapsed time in seconds.
    * @param {{ inSafeZone: boolean, inToxicZone: boolean, toxicDrainRate: number }} status
