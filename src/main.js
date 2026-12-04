@@ -9,6 +9,7 @@ import { createWorld, updateWorld, renderWorld } from './world.js';
 import { isInsideAny, rectsOverlap } from './collision.js';
 import { FilterSystem } from './filter.js';
 import { createHud } from './hud.js';
+import { createAudioFeedback } from './audio.js';
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -45,6 +46,7 @@ let world = createWorld(canvas.width, canvas.height, 1);
 const player = new Player(80, canvas.height / 2 - 14);
 const filterSystem = new FilterSystem(100);
 const hud = createHud();
+const audio = createAudioFeedback();
 
 /**
  * Transition from the main menu into the active game state.
@@ -78,18 +80,21 @@ function handleLevelComplete() {
 
   if (currentLevel >= 2) {
     gameState = GAME_STATES.WIN;
+    audio.playWin();
     winStats.textContent = `Final Score: ${score} | Time: ${elapsedSeconds.toFixed(1)}s`;
     winOverlay.classList.remove('hidden');
     return;
   }
 
   gameState = GAME_STATES.LEVEL_COMPLETE;
+  audio.playLevelComplete();
   levelCompleteStats.textContent = `Filter: ${filterPct}% | Time: ${elapsedSeconds.toFixed(1)}s | +${levelScore} pts`;
   levelCompleteOverlay.classList.remove('hidden');
 }
 
 function handleGameOver() {
   gameState = GAME_STATES.LOSE;
+  audio.playLose();
   input.clear();
   loseStats.textContent = `Reached Level ${currentLevel} | Score: ${score}`;
   loseOverlay.classList.remove('hidden');
@@ -164,6 +169,7 @@ function update(deltaTime) {
 
   let toxicDrainRate = 0;
   if (inToxicZone) {
+    audio.playHazardTick(performance.now());
     for (const zone of allHazards) {
       if (rectsOverlap(player, zone)) {
         toxicDrainRate = Math.max(toxicDrainRate, zone.drainRate);
