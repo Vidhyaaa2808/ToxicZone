@@ -28,7 +28,32 @@ export function createWorld(width, height, level = 1) {
         { x: 630, y: 60, width: 110, height: 130, drainRate: 22, label: 'TOXIC' },
         { x: 630, y: 350, width: 110, height: 130, drainRate: 22, label: 'TOXIC' },
       ],
-      movingHazards: [],
+      movingHazards: [
+        {
+          x: 245,
+          y: 60,
+          width: 95,
+          height: 80,
+          vx: 0,
+          vy: 110,
+          minY: 40,
+          maxY: height - 120,
+          drainRate: 24,
+          label: 'SURGE',
+        },
+        {
+          x: 420,
+          y: height / 2 - 40,
+          width: 100,
+          height: 80,
+          vx: 115,
+          vy: 0,
+          minX: 415,
+          maxX: 650,
+          drainRate: 24,
+          label: 'DRIFT',
+        },
+      ],
       exit: {
         x: width - 84,
         y: height / 2 - 45,
@@ -147,12 +172,24 @@ export function updateWorld(deltaTime, world) {
     hazard.x += hazard.vx * deltaTime;
     hazard.y += hazard.vy * deltaTime;
 
-    if (hazard.y <= hazard.minY) {
-      hazard.y = hazard.minY;
-      hazard.vy = Math.abs(hazard.vy);
-    } else if (hazard.y >= hazard.maxY) {
-      hazard.y = hazard.maxY;
-      hazard.vy = -Math.abs(hazard.vy);
+    if (hazard.minX !== undefined && hazard.maxX !== undefined) {
+      if (hazard.x <= hazard.minX) {
+        hazard.x = hazard.minX;
+        hazard.vx = Math.abs(hazard.vx);
+      } else if (hazard.x >= hazard.maxX) {
+        hazard.x = hazard.maxX;
+        hazard.vx = -Math.abs(hazard.vx);
+      }
+    }
+
+    if (hazard.minY !== undefined && hazard.maxY !== undefined) {
+      if (hazard.y <= hazard.minY) {
+        hazard.y = hazard.minY;
+        hazard.vy = Math.abs(hazard.vy);
+      } else if (hazard.y >= hazard.maxY) {
+        hazard.y = hazard.maxY;
+        hazard.vy = -Math.abs(hazard.vy);
+      }
     }
   }
 }
