@@ -14,6 +14,7 @@ import { createAudioFeedback } from './audio.js';
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const mainMenu = document.getElementById('mainMenu');
+const levelSelectGrid = document.getElementById('levelSelectGrid');
 const startGameBtn = document.getElementById('startGameBtn');
 const levelCompleteOverlay = document.getElementById('levelCompleteOverlay');
 const levelCompleteStats = document.getElementById('levelCompleteStats');
@@ -41,6 +42,8 @@ let inSafeZone = false;
 let elapsedSeconds = 0;
 let score = 0;
 let currentLevel = 1;
+let unlockedLevel = 2; // Levels 1 and 2 are playable; 3-5 are locked until progression
+const TOTAL_LEVELS = 5;
 
 let input = createInputHandler();
 let world = createWorld(canvas.width, canvas.height, 1);
@@ -52,13 +55,53 @@ const audio = createAudioFeedback();
 /**
  * Transition from the main menu into the active game state.
  */
-function startGame() {
-  if (gameState !== GAME_STATES.MENU) return;
-  gameState = GAME_STATES.PLAYING;
+function renderLevelSelect() {
+  levelSelectGrid.innerHTML = '';
+  for (let lvl = 1; lvl <= TOTAL_LEVELS; lvl += 1) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'level-btn';
+    const isUnlocked = lvl <= unlockedLevel;
+    btn.disabled = !isUnlocked;
+    btn.textContent = isUnlocked ? `L${lvl}` : `L${lvl} 🔒`;
+    btn.title = isUnlocked ? `Play Level ${lvl}` : `Complete Level ${lvl - 1} to unlock`;
+    btn.addEventListener('click', () => startLevel(lvl));
+    levelSelectGrid.appendChild(btn);
+  }
+}
+
+function startLevel(level) {
+  if (level > unlockedLevel) return;
   mainMenu.classList.add('hidden');
+  levelCompleteOverlay.classList.add('hidden');
+  winOverlay.classList.add('hidden');
+  loseOverlay.classList.add('hidden');
+
+  currentLevel = level;
+  score = 0;
+  elapsedSeconds = 0;
+  inToxicZone = false;
+  inSafeZone = false;
+  world = createWorld(canvas.width, canvas.height, level);
+  player.reset(level === 2 ? 56 : 80, canvas.height / 2 - 14);
+  filterSystem.reset();
+  gameState = GAME_STATES.PLAYING;
   hud.show();
+  hud.update({
+    level: currentLevel,
+    filterPercent: filterSystem.getPercentage(),
+    elapsedSeconds,
+    score,
+  });
   input.clear();
 }
+
+function startGame() {
+  if (gameState !== GAME_STATES.MENU) return;
+  startLevel(1);
+}
+
+renderLevelSelect();
 
 function calculateLevelScore(level, filterPercent, timeSeconds) {
   const baseBonus = level * 500;
