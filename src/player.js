@@ -44,9 +44,19 @@ export class Player {
   /**
    * Render the player character (hazmat survivor) on the canvas.
    * @param {CanvasRenderingContext2D} ctx
+   * @param {{ inSafeZone?: boolean, inToxicZone?: boolean }} [status]
    */
-  render(ctx) {
+  render(ctx, status = {}) {
     const { x, y, width, height } = this;
+
+    // Status aura
+    if (status.inToxicZone) {
+      ctx.fillStyle = 'rgba(163, 230, 53, 0.28)';
+      ctx.fillRect(x - 4, y - 4, width + 8, height + 8);
+    } else if (status.inSafeZone) {
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+      ctx.fillRect(x - 4, y - 4, width + 8, height + 8);
+    }
 
     // Suit body
     ctx.fillStyle = '#38bdf8';

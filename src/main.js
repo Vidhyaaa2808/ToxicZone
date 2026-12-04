@@ -37,6 +37,7 @@ const GAME_STATES = {
 let gameState = GAME_STATES.MENU;
 let lastTimestamp = 0;
 let inToxicZone = false;
+let inSafeZone = false;
 let elapsedSeconds = 0;
 let score = 0;
 let currentLevel = 1;
@@ -165,7 +166,7 @@ function update(deltaTime) {
 
   const allHazards = [...world.toxicZones, ...(world.movingHazards || [])];
   inToxicZone = isInsideAny(player, allHazards);
-  const inSafeZone = isInsideAny(player, world.safeZones);
+  inSafeZone = isInsideAny(player, world.safeZones);
 
   let toxicDrainRate = 0;
   if (inToxicZone) {
@@ -213,12 +214,16 @@ function render() {
 
   if (gameState === GAME_STATES.PLAYING) {
     renderWorld(ctx, world);
-    player.render(ctx);
+    player.render(ctx, { inSafeZone, inToxicZone });
 
     if (inToxicZone) {
       ctx.strokeStyle = 'rgba(163, 230, 53, 0.75)';
       ctx.lineWidth = 4;
       ctx.strokeRect(2, 2, canvas.width - 4, canvas.height - 4);
+    } else if (inSafeZone) {
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(1.5, 1.5, canvas.width - 3, canvas.height - 3);
     }
   }
 }
