@@ -10,6 +10,7 @@ import { isInsideAny, rectsOverlap } from './collision.js';
 import { FilterSystem } from './filter.js';
 import { createHud } from './hud.js';
 import { createAudioFeedback } from './audio.js';
+import { loadProgress, saveProgress } from './storage.js';
 
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
@@ -43,7 +44,9 @@ let inSafeZone = false;
 let elapsedSeconds = 0;
 let score = 0;
 let currentLevel = 1;
-let unlockedLevel = 2; // Levels 1 and 2 are playable; 3-5 are locked until progression
+const savedProgress = loadProgress();
+let unlockedLevel = savedProgress.unlockedLevel;
+let bestScore = savedProgress.bestScore;
 const TOTAL_LEVELS = 5;
 
 let input = createInputHandler();
@@ -123,10 +126,15 @@ function handleLevelComplete() {
     score,
   });
 
+  if (score > bestScore) {
+    bestScore = score;
+  }
+
   if (currentLevel >= TOTAL_LEVELS) {
+    saveProgress({ unlockedLevel, bestScore });
     gameState = GAME_STATES.WIN;
     audio.playWin();
-    winStats.textContent = `All 5 Sectors Cleared! Final Score: ${score} | Time: ${elapsedSeconds.toFixed(1)}s`;
+    winStats.textContent = `All 5 Sectors Cleared! Final Score: ${score} (Best: ${bestScore}) | Time: ${elapsedSeconds.toFixed(1)}s`;
     winOverlay.classList.remove('hidden');
     return;
   }
@@ -135,6 +143,7 @@ function handleLevelComplete() {
     unlockedLevel = Math.min(TOTAL_LEVELS, currentLevel + 1);
     renderLevelSelect();
   }
+  saveProgress({ unlockedLevel, bestScore });
 
   gameState = GAME_STATES.LEVEL_COMPLETE;
   audio.playLevelComplete();
