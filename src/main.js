@@ -22,6 +22,7 @@ const nextLevelBtn = document.getElementById('nextLevelBtn');
 const winOverlay = document.getElementById('winOverlay');
 const winStats = document.getElementById('winStats');
 const winRestartBtn = document.getElementById('winRestartBtn');
+const winMenuBtn = document.getElementById('winMenuBtn');
 const loseOverlay = document.getElementById('loseOverlay');
 const loseStats = document.getElementById('loseStats');
 const loseRestartBtn = document.getElementById('loseRestartBtn');
@@ -125,7 +126,7 @@ function handleLevelComplete() {
   if (currentLevel >= TOTAL_LEVELS) {
     gameState = GAME_STATES.WIN;
     audio.playWin();
-    winStats.textContent = `Final Score: ${score} | Time: ${elapsedSeconds.toFixed(1)}s`;
+    winStats.textContent = `All 5 Sectors Cleared! Final Score: ${score} | Time: ${elapsedSeconds.toFixed(1)}s`;
     winOverlay.classList.remove('hidden');
     return;
   }
@@ -181,6 +182,13 @@ function restartGame() {
 startGameBtn.addEventListener('click', startGame);
 hudRestartBtn.addEventListener('click', restartGame);
 winRestartBtn.addEventListener('click', restartGame);
+winMenuBtn.addEventListener('click', () => {
+  winOverlay.classList.add('hidden');
+  hud.hide();
+  gameState = GAME_STATES.MENU;
+  renderLevelSelect();
+  mainMenu.classList.remove('hidden');
+});
 loseRestartBtn.addEventListener('click', restartGame);
 nextLevelBtn.addEventListener('click', () => {
   const nextLevel = currentLevel + 1;
