@@ -72,7 +72,10 @@ export function createWorld(width, height, level = 1) {
           label: 'VORTEX',
         },
       ],
-      refillStations: [],
+      refillStations: [
+        { x: 240, y: 255, width: 28, height: 28, amount: 45, collected: false },
+        { x: 615, y: 120, width: 28, height: 28, amount: 45, collected: false },
+      ],
       objectives: [
         { x: 240, y: 45, width: 28, height: 28, activated: false, label: 'NODE' },
         { x: 615, y: 465, width: 28, height: 28, activated: false, label: 'NODE' },
